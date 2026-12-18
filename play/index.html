@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Playable Web Demos · tinkerer0</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #15171a; background: #f6f5f2; }
+    main { max-width: 760px; margin: 0 auto; padding: 56px 22px 72px; }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.02em; }
+    .sub { margin: 0 0 32px; color: #555b64; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 16px; background: #fff; border: 1px solid #e5e2dc; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+    .tag { font-size: 12px; font-weight: 600; color: #5a6470; text-transform: uppercase; letter-spacing: .04em; }
+    h2 { margin: 0; font-size: 20px; }
+    p { margin: 0; font-size: 14px; color: #454b54; flex: 1; }
+    .actions { display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 14px; }
+    .play { display: inline-flex; align-items: center; justify-content: center; padding: 9px 16px; border-radius: 10px; background: #15171a; color: #fff; text-decoration: none; font-weight: 600; }
+    .play:hover { opacity: .88; }
+    .store { color: #1f6bff; text-decoration: none; font-weight: 500; }
+    .store:hover { text-decoration: underline; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #111317; color: #edf0f5; }
+      .sub, p { color: #a7b0bd; }
+      .card { background: #1a1d24; border-color: #2a2f3a; }
+      .tag { color: #8c96a6; }
+      .play { background: #edf0f5; color: #111317; }
+      .store { color: #6ea8ff; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>HTML5 Playable Demos</h1>
+    <p class="sub">Four standalone browser games built with WebGL/Canvas and WebAudio — playable on desktop (mouse/keyboard) and mobile (touch), with zero external runtime dependencies.</p>
+    <div class="grid">
+      <article class="card">
+        <span class="tag">3D Turn-Based Puzzle Arcade</span>
+        <h2>Turn Dodge: Cube Break</h2>
+        <p>Every move advances one turn. Read incoming glass cubes one step ahead and trigger 18 unlockable items to clear crowded lanes.</p>
+        <div class="actions">
+          <a class="play" href="turn-dodge/">Play Now</a>
+          <a class="store" href="https://apps.apple.com/app/id6838981000" target="_blank" rel="noopener">App Store</a>
+        </div>
+      </article>
+      <article class="card">
+        <span class="tag">3D Arcade Action</span>
+        <h2>Crash Run: Traffic Smash</h2>
+        <p>Ram jammed three-lane traffic to trigger rolling chain wrecks across five road zones, 12 unlockable cars, and 8 garage upgrades.</p>
+        <div class="actions">
+          <a class="play" href="crash-run/">Play Now</a>
+          <a class="store" href="https://apps.apple.com/app/id6834366994" target="_blank" rel="noopener">App Store</a>
+        </div>
+      </article>
+      <article class="card">
+        <span class="tag">Idle Collector</span>
+        <h2>Coo Square</h2>
+        <p>Grow a flock of pigeons across 8 unlockable maps, 66 decorations, 48 rare pigeons, and a sky island aviary.</p>
+        <div class="actions">
+          <a class="play" href="coo-square/">Play Now</a>
+          <a class="store" href="../coo-square/" target="_blank" rel="noopener">Info</a>
+        </div>
+      </article>
+      <article class="card">
+        <span class="tag">One-Thumb Arcade</span>
+        <h2>Ringfall: Break the Rings</h2>
+        <p>Pull back and launch a ball through closing concentric rings. Hold mid-flight to slow time and curve into the next gap.</p>
+        <div class="actions">
+          <a class="play" href="ringfall/">Play Now</a>
+          <a class="store" href="https://apps.apple.com/app/id6834038642" target="_blank" rel="noopener">App Store</a>
+        </div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,291 @@
+/* Coo Square — UI direction 2 "땅 위에" (design/ui-hq d2, lettering B in design/ui-font): no panels.
+   Whatever can be pressed is a board of crust wood (design/ui-btn B): small and big boards with a
+   symbol painted on the face, low boards with the aviary's / the square's thing on top, the start
+   signpost, the shop's price boards. The shop is a paved terrace and the aviary tray a meadow. The images are baked by the game's dot engine
+   (tools/bake-ui.mjs → src/ui/art/, sizes and placings in src/ui/art/art.css) at 1 dot per CSS px.
+   Lettering: 물마루 Mulmaru (SIL OFL 1.1, fonts/) at 16 px or 24 px only, cream with a warm brown
+   ring and the world's see-through shadow; prices in brass gold. Galmuri11 only draws the wordmark.
+   2026-12-17 (design/ui-read A, "추천대로"): every line but counts and prices sits on a card — dark ink on
+   parchment in a crust-wood frame, a paper tag, a dark strip for hints — so it reads over any ground.
+   2026-12-17 (design/ui-calm D, "추천대로" after "색이 너무 진해서 너무 버튼이 확 눈에 띄어버림"): one quiet
+   material for every card and button — stone a shade lighter than the square's floor (#a58f7f), a soft
+   brown line, stepped corners, 2 px grid; the go / affordable price a lighter stone; symbols cut in dark
+   ink. The baked boards, signs and card frames in art.css are painted over below (#app …). */
+@font-face { font-family: Mulmaru; font-weight: 400; src: url(fonts/Mulmaru.woff2) format('woff2'); font-display: block; }
+@font-face { font-family: Galmuri11; font-weight: 700; src: url(fonts/Galmuri11-Bold.woff2) format('woff2'); font-display: block; }
+:root {
+  --stone: #cdbfa6;
+  --ink: #4a3328;
+  --cream: #fff4de;
+  --sub: #f2dcbc;
+  --ring: #3c2418;
+  --gold: #ffd56e;
+  --gold-ring: #4a2a10;
+  --ink1: #3a2a22; /* on stone (6.4:1) */
+  --ink2: #5e4b40;
+  --rust: #7a4630;
+  /* stone panels (design/ui-calm D) */
+  --pn: #bba796;
+  --pn-hi: #cbb9a8;
+  --pn-ol: #6f5d50;
+  --pn-sep: #a8937f;
+  --pn-shd-c: rgba(50, 36, 40, 0.28); /* the stone's cast, 3px straight down (1px pressed) */
+  --go: #cdb89e;
+  --go-hi: #dccab2;
+  --go-lo: #a99178;
+  --poor: #a8968a;
+  --poor-hi: #b4a396;
+  --poor-tx: #7a6a5e;
+  --step: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  --fx: drop-shadow(1px 2px 0 rgba(52, 40, 66, 0.47)); /* the ringed letters' cast, the world's shadow colour */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+/* no long-press copy/selection/image menu anywhere (every element, not only body) */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--stone);
+  overscroll-behavior: none; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  font: 400 16px/20px Mulmaru, ui-rounded, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  color: var(--cream); -webkit-font-smoothing: none;
+}
+[hidden] { display: none !important; }
+img, canvas { -webkit-user-drag: none; }
+#cv { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; }
+
+#boot { position: fixed; inset: 0; z-index: 99; display: grid; place-content: center; justify-items: center; gap: 18px; background: var(--stone); transition: opacity .3s; }
+#boot.done { opacity: 0; pointer-events: none; }
+.boot-mark { font: 700 34px/.95 Galmuri11, system-ui, sans-serif; text-align: center; letter-spacing: 2px; color: var(--ink); }
+.boot-bar { width: 110px; height: 6px; border-radius: 3px; background: #a8977b; overflow: hidden; }
+.boot-bar i { display: block; width: 40%; height: 100%; background: #d68b3e; border-radius: 3px; animation: run 1s ease-in-out infinite alternate; }
+.boot-retry { display: none; width: 44px; height: 44px; fill: var(--ink); cursor: pointer; }
+#boot.stuck .boot-bar { display: none; }
+#boot.stuck .boot-retry { display: block; }
+@keyframes run { to { transform: translateX(150%); } }
+
+#app { position: fixed; inset: 0; pointer-events: none; }
+.screen { position: absolute; inset: 0; padding: calc(var(--safe-t) + 10px) 12px calc(var(--safe-b) + var(--ad, 0px) + 14px); display: flex; flex-direction: column; pointer-events: none; }
+.screen > * { pointer-events: auto; }
+.screen.dim { background: rgba(30, 22, 30, .5); justify-content: center; align-items: center; gap: 22px; pointer-events: auto; }
+.grow { flex: 1; }
+
+/* ---------- lettering ---------- */
+/* 24 px (2 dots a font pixel) for counts, titles, names and prices; 16 px for the rest (design/ui-read A,
+   2026-12-17: 12 px was too small to read) */
+.t2, .pill b, .sign > span, .buy, #c-text, #e-text, .catch b, .newcatch b, .binfo b, .av-tray-head b, .dcell.mapc > .mtxt > b {
+  font-size: 24px; line-height: 26px;
+}
+/* lettering straight on the world: cream with a ring (the modals' lines; everything else sits on stone) */
+.ver, #c-text, #e-text {
+  color: var(--cream);
+  text-shadow: 1px 0 var(--ring), -1px 0 var(--ring), 0 1px var(--ring), 0 -1px var(--ring);
+  filter: var(--fx);
+  white-space: nowrap;
+}
+small, .sub { color: var(--sub); }
+
+/* ---------- buttons: boards (sizes, placings and pressed frames: src/ui/art/art.css) ---------- */
+button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; position: relative; outline: none; }
+.ib, .cta, .map-row .arrow { flex: none; display: block; image-rendering: pixelated; }
+.ico { display: block; flex: none; background-repeat: no-repeat; background-size: 100% 100%; image-rendering: pixelated; pointer-events: none; }
+.ib > .ico, .cta > .ico, .map-row .arrow > .ico { position: absolute; transform-origin: 50% 100%; transition: transform .06s; }
+.ib > canvas.di { position: absolute; left: calc(var(--ax) - 20px); top: calc(var(--ay) - 30px); width: 40px; height: 40px; image-rendering: pixelated; pointer-events: none; transform-origin: 50% 100%; }
+/* pressed: the board drops (its lower frame) and what is on it or painted on it goes down with it */
+.ib:active > .ico, .ib.pressed > .ico, .cta:active > .ico, .cta.pressed > .ico, .arrow:active > .ico, .arrow.pressed > .ico, .ib.pressed > canvas.di { transform: translateY(var(--drop)); }
+/* ---------- stone (design/ui-calm D): cards (.pa), tags (.pt), the hint strip (.dks), the counters and
+   every button share one panel: a ::before under the content. The panel is painted from flat colour
+   rectangles only — outline and cast as two rects each (the 2px stepped corners), fill, top light, low
+   shade. No filter or clip-path: a drop-shadow filter on every stone made the shop list overflow the
+   iPhone's GPU process (it crashed and the page reloaded, 2026-12-17). ---------- */
+:where(.pa, .pt, .dks, .pill) { position: relative; isolation: isolate; }
+.pa, .pt, .dks, .pill, #app :is(.ib, .cta, .map-row .arrow, .sign, .plank, .buy) {
+  --f: var(--pn); --hi: var(--pn-hi); --lo: transparent; --lo-h: 0px; --ol: var(--pn-ol); --shd: 3px;
+}
+.pa::before, .pt::before, .dks::before, .pill::before,
+#app :is(.ib, .cta, .map-row .arrow, .sign, .plank, .buy)::before {
+  content: ''; position: absolute; inset: 0 0 calc(0px - var(--shd)) 0; z-index: -1; pointer-events: none;
+  border: 0; border-image: none; box-shadow: none; clip-path: none;
+  background:
+    linear-gradient(var(--hi), var(--hi)) left 2px top 2px / calc(100% - 4px) 2px,
+    linear-gradient(var(--lo), var(--lo)) left 2px bottom calc(var(--shd) + 2px) / calc(100% - 4px) var(--lo-h),
+    linear-gradient(var(--f), var(--f)) left 2px top 2px / calc(100% - 4px) calc(100% - var(--shd) - 4px),
+    linear-gradient(var(--ol), var(--ol)) left 2px top 0 / calc(100% - 4px) calc(100% - var(--shd)),
+    linear-gradient(var(--ol), var(--ol)) left 0 top 2px / 100% calc(100% - var(--shd) - 4px),
+    linear-gradient(var(--pn-shd-c), var(--pn-shd-c)) left 2px bottom 0 / calc(100% - 4px) calc(100% - var(--shd)),
+    linear-gradient(var(--pn-shd-c), var(--pn-shd-c)) left 0 bottom 2px / 100% calc(100% - var(--shd) - 4px);
+  background-repeat: no-repeat;
+}
+.pa, .pt, .dks, .pill { color: var(--ink1); text-shadow: none; white-space: normal; word-break: keep-all; }
+.pa small, .pt small, .pa i, .pa em .per { color: var(--ink2); }
+.pa .rust, .pt .rust { color: var(--rust); }
+.pa i, .pa em { font-style: normal; }
+.pt { padding: 6px 10px; }
+.dks { padding: 8px 10px; }
+/* buttons: stone; pressed, the stone goes down (no more board frames) */
+#app :is(.ib, .cta, .map-row .arrow, .sign, .plank, .buy) { background-image: none; isolation: isolate; color: var(--ink1); text-shadow: none; --drop: 0px; transition: translate .06s; }
+#app :is(.ib, .cta, .map-row .arrow, .sign, .plank, .buy):is(:active, .pressed) { translate: 0 2px; --shd: 1px; }
+#app :is(.ib, .cta, .map-row .arrow, .sign, .plank, .buy) { --lo: rgba(90, 70, 56, 0.22); --lo-h: 3px; }
+/* what goes on: the start, yes, and a price that can be paid — a lighter stone */
+#app :is(.cta, .sign, .plank, .buy) { --f: var(--go); --hi: var(--go-hi); --lo: var(--go-lo); --lo-h: 4px; }
+#app :is(.plank, .buy).poor { --f: var(--poor); --hi: var(--poor-hi); --lo: transparent; --lo-h: 0px; }
+#app :is(.plank, .buy).poor { color: var(--poor-tx); }
+#app .ib { width: 44px; height: 44px; }
+#app :is(.ib.big, .cta) { width: 64px; height: 48px; }
+#app .map-row .arrow { width: 44px; height: 44px; }
+#app :is(.ib, .cta, .map-row .arrow) > .ico { left: 0; right: 0; top: 0; bottom: 0; margin: auto; }
+/* a button with a thing on it: the thing, its name under it, on one stone */
+#app .ib.big.thing { width: 72px; height: 66px; }
+#app .ib.thing > :is(.ico, canvas.di) { left: 0; right: 0; top: auto; bottom: 24px; margin: 0 auto; }
+.lbl { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; line-height: 18px; white-space: nowrap; pointer-events: none; color: var(--ink1); }
+/* the start: a wide stone, the go cut in it */
+#app .sign { width: 132px; height: 66px; }
+#app :is(.sign, .plank, .buy) > span { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 4px; color: inherit; text-shadow: none; }
+/* how many: decor to buy now / new kinds in the aviary */
+.badge { position: absolute; right: -6px; top: -6px; min-width: 22px; height: 22px; padding: 0 4px; background: #9a4a3e; border: 2px solid var(--pn-ol); color: var(--cream); font-size: 16px; line-height: 18px; text-align: center; pointer-events: none; }
+/* something to buy in the aviary (no new kinds there): a red bead by the thing */
+.ib.dot::after, .cta.dot::after { content: ''; position: absolute; left: calc(var(--ax) + 13px); top: 2px; pointer-events: none; image-rendering: pixelated; }
+.ib.thing.dot::after { left: auto; right: -2px; top: -4px; }
+.corner { position: absolute; top: calc(var(--safe-t) + 8px); right: 10px; }
+/* the map's go / open (.plank, sized by fitBoard's .w1–.w4 in art.css: only its length is kept) and the
+   decor's price: a lighter stone, bread + price on it */
+.sign, .plank { flex: none; display: block; }
+#app .plank { width: auto; min-width: 92px; height: 40px; padding: 0 12px; }
+#app .plank > span { position: relative; font-size: 24px; line-height: 26px; }
+#app .dcell .buy { width: 88px; height: 40px; }
+#app .dcell .buy .ico.bread { filter: none; }
+
+/* ---------- counters: on stone ---------- */
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 10px; white-space: nowrap; }
+.pill.bump { animation: bump .25s; }
+@keyframes bump { 40% { transform: scale(1.12); } }
+
+/* ---------- home ---------- */
+#s-home { justify-content: space-between; align-items: center; }
+.home-top { margin-top: 12vh; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wm { margin: 0; line-height: 0; }
+.wm .wmc { image-rendering: pixelated; }
+.pills { display: flex; gap: 10px; }
+.home-bird { width: 160px; height: 120px; image-rendering: pixelated; }
+.home-actions { width: 100%; display: flex; gap: 10px; align-items: flex-end; margin-bottom: 28px; }
+.home-actions #b-play { margin-left: auto; }
+
+/* ---------- play ---------- */
+.hud { display: flex; align-items: center; gap: 10px; }
+.side { position: absolute; right: 12px; top: calc(var(--safe-t) + 66px); display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: auto; }
+
+/* ---------- pause, modals ---------- */
+.row-actions { display: flex; gap: 18px; align-items: center; }
+.row-actions.center { justify-content: center; }
+/* a modal over the pause screen: the pause buttons step aside (no panels to cover them) */
+#app:has(.modal:not([hidden])) #s-pause .row-actions { visibility: hidden; }
+/* the privacy policy (opens in the system browser), a plain text row */
+button.policy { font-family: inherit; margin-left: auto; margin-right: auto; background: none; cursor: pointer; }
+.policy[hidden] { display: none; }
+.policy { display: block; min-height: 44px; line-height: 44px; padding: 0 12px; margin-bottom: -14px; font-size: 16px; color: var(--cream); text-decoration: underline; text-underline-offset: 3px; text-shadow: 1px 0 var(--ring), -1px 0 var(--ring), 0 1px var(--ring), 0 -1px var(--ring); }
+.modal { position: absolute; inset: 0; background: rgba(30, 22, 30, .6); display: grid; place-items: center; pointer-events: auto; }
+.panel { position: relative; padding: 46px 14px 12px; min-width: 250px; max-width: 330px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.panel .close { position: absolute; top: 0; right: 0; }
+#c-text, #e-text { margin: 4px 0; text-align: center; white-space: normal; word-break: keep-all; max-width: 300px; }
+.tg { display: flex; align-items: center; justify-content: space-between; width: 220px; height: 52px; cursor: pointer; }
+.tg .ico { width: 32px; height: 30px; }
+.tg .ico.vib { height: 28px; }
+.tg input { display: none; }
+.tg span { display: block; background-repeat: no-repeat; image-rendering: pixelated; transition: transform .06s; }
+.tg:active span { transform: translateY(1px) scale(0.97); }
+.ver { color: var(--sub); }
+
+/* ---------- news (design/ui-read A): three fixed places, one card each at a time (game.js SLOTS) ---------- */
+.fade { position: absolute; inset: 0; background: var(--stone); opacity: 0; pointer-events: none; transition: opacity .18s; }
+.fade.on { opacity: 1; }
+/* top: something to do, on the dark strip under the counter (clear of the side buttons) */
+.toast { position: absolute; left: 12px; right: 96px; top: calc(var(--safe-t) + 66px); display: flex; align-items: center; gap: 8px; pointer-events: none; z-index: 7; }
+.toast.pop { animation: slotIn 0.24s steps(3) both; }
+/* over the shop (it fills the screen): at the bottom, clear of the map card */
+#app:has(#s-shop:not([hidden])) .toast { top: auto; right: 12px; bottom: calc(var(--safe-b) + var(--ad, 0px) + 16px); }
+/* low: what just happened, a paper card at the bottom */
+.catch { position: absolute; left: 12px; right: 12px; bottom: calc(var(--safe-b) + var(--ad, 0px) + 16px); display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; pointer-events: none; z-index: 5; }
+.catch canvas { flex: none; image-rendering: pixelated; }
+.catch > div { min-width: 0; }
+.catch b, .catch small, .catch em { display: block; }
+.catch.pop { animation: slotIn 0.28s steps(4) both; }
+@keyframes slotIn { from { translate: 0 12px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+/* mid: a new kind (portrait, name, tier, book count, what it does) or the bread made away; tap to close */
+.newcatch { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(350px, calc(100% - 40px)); display: flex; flex-direction: column; gap: 2px; padding: 14px 16px 16px; z-index: 8; pointer-events: auto; }
+/* behind a new kind: the square a little darker, so the eye goes to the card */
+.nc-dim { position: absolute; inset: 0; background: rgba(20, 12, 18, 0.45); z-index: 7; pointer-events: none; display: none; }
+#app:has(#newcatch:not([hidden]):not(.away)) .nc-dim { display: block; }
+.nrow { display: flex; gap: 14px; align-items: center; margin: 8px 0 10px; padding-bottom: 10px; border-bottom: 2px solid var(--pn-sep); }
+.nrow canvas { flex: none; image-rendering: pixelated; }
+.nrow > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.newcatch em span, .binfo em span { display: block; }
+.newcatch .ok { position: relative; align-self: flex-end; margin-top: 4px; pointer-events: none; }
+.newcatch.away { width: min(300px, calc(100% - 88px)); align-items: center; text-align: center; }
+.newcatch.away .ok { align-self: center; }
+.newcatch .gain { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.newcatch.pop { animation: newPop 0.36s steps(5) both; }
+@keyframes newPop { from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+/* a modal (settings, confirm) on top: the news waits behind it */
+#app:has(.modal:not([hidden])) :is(.toast, .catch, .newcatch, .nc-dim) { visibility: hidden; }
+
+/* ---------- the shop: a paved terrace over the square (its kerb below the counter) ---------- */
+.screen.shop.sheet { top: 44%; padding: 0 6px calc(var(--safe-b) + var(--ad, 0px) + 6px); pointer-events: auto; animation: sheetIn .22s ease-out; isolation: isolate; }
+.screen.shop.sheet.full { top: 0; padding-top: calc(var(--safe-t) + 8px); animation: none; }
+.screen.shop.sheet::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--safe-t) + 62px); z-index: -1; image-rendering: pixelated; pointer-events: none; }
+/* the square stays in view behind the list, a little darker (design/ui-calm D: no terrace) */
+#app .screen.shop.sheet::before { top: 0; background: rgba(20, 12, 18, 0.35); }
+@keyframes sheetIn { from { transform: translateY(40%); opacity: .4; } }
+.shop-head { display: flex; gap: 8px; align-items: center; min-width: 0; padding: 0 6px; height: 50px; }
+.shop-body { flex: 1; overflow-y: auto; touch-action: pan-y; margin: 8px -6px 0; padding: 6px 12px 8px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* the map: ◀ its name, what it does, go / open ▶ */
+.map-row { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px 10px; }
+.map-row .arrow[disabled] { opacity: 0.35; }
+.dcell.mapc { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.mtxt { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; white-space: normal; }
+.mtxt .dbring, .mtxt .decor-n { color: var(--ink2); }
+.dcell.mapc { display: flex; border-top: 0; padding: 0; cursor: default; }
+.mval { display: flex; align-items: center; gap: 3px; color: var(--rust); }
+.dcell.mapc .buy { margin-top: 4px; }
+/* the goods: one stone, a row each — the thing | its name and what it brings (whole: "비둘기 +1마리") | price */
+.dgrid { display: flex; flex-direction: column; padding: 2px 0; }
+.dgrid:empty { display: none; }
+.dsec, .dmap.lock { padding: 8px 12px; color: var(--ink2); border-top: 2px solid var(--pn-sep); }
+.dgrid > :first-child { border-top: 0; }
+.dmap.lock { display: flex; align-items: center; gap: 6px; }
+.dcell { position: relative; display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; padding: 8px 10px 8px 6px; text-align: left; cursor: pointer; border-top: 2px solid var(--pn-sep); }
+.dcell .dico { grid-row: 1 / 3; width: 60px; height: 52px; image-rendering: pixelated; pointer-events: none; }
+.dcell > b { grid-column: 2; align-self: end; white-space: normal; word-break: keep-all; }
+.dcell:not(:has(.dbring)) > b { grid-row: 1 / 3; align-self: center; }
+.dcell .dbring { grid-column: 2; align-self: start; display: flex; align-items: center; gap: 6px; min-height: 20px; color: var(--ink2); }
+.dcell .dbring.rare { color: var(--rust); }
+.dcell .dbring span { min-width: 0; word-break: keep-all; }
+.dcell .dbring canvas { width: 26px; height: 20px; image-rendering: pixelated; flex-shrink: 0; }
+.dcell:not(.mapc) :is(.buy, .dhas) { grid-column: 3; grid-row: 1 / 3; }
+.dcell .dhas { width: 88px; display: grid; place-items: center; }
+.dcell.lock { opacity: 0.6; }
+.dcell.lock .dico { filter: saturate(0.3); }
+
+/* ---------- the aviary: a layer over the canvas (header, touches, the picked bird's card) ---------- */
+.aviary { position: fixed; inset: 0; z-index: 20; touch-action: none; pointer-events: auto; }
+body.av .screen, body.av .catch, body.av .newcatch { visibility: hidden; }
+.av-head { position: absolute; left: 0; right: 0; top: calc(var(--safe-t, 0px) + 8px); display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; }
+/* the picked bird's card: portrait, name, tier · Lv, then one fact a line (design/ui-read A frame 5) */
+.binfo { margin: 0; min-height: 0; padding: 14px 16px; }
+.binfo b, .binfo small, .binfo em, .binfo i { display: block; }
+.binfo .nrow { margin: 0 0 8px; }
+.binfo > i:first-of-type { margin-top: 6px; }
+.av-card { position: absolute; left: 12px; right: 12px; bottom: calc(var(--safe-b, 0px) + var(--ad, 0px) + 110px); }
+.av-deco { position: absolute; right: 12px; bottom: calc(var(--safe-b) + var(--ad, 0px) + 32px); }
+/* the tray: a sky island's meadow comes up from the bottom, its rim an arc against the sky. The
+   meadow below the rim is clipped to the content box (art.css), so the padding sits on the children */
+.av-tray { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(48% + var(--ad, 0px)); display: flex; flex-direction: column; padding: var(--rim) 0 0; image-rendering: pixelated; }
+.av-tray-head { display: flex; align-items: center; gap: 8px; margin-top: -48px; padding: 0 10px 4px; white-space: normal; }
+.av-tray-head > span { display: flex; flex-direction: column; }
+.av-tray-head small { color: var(--ink2); }
+.av-tray-body { overflow-y: auto; touch-action: pan-y; padding: 0 12px calc(var(--safe-b) + var(--ad, 0px) + 6px); }
+
+@media (max-height: 640px) {
+  .home-top { margin-top: 3vh; gap: 8px; }
+  .wm .wmc { transform: scale(.75); margin: -14px 0; }
+}

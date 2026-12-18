@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#cdbfa6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Coo Square">
+  <meta name="build" content="release">
+  <title>Coo Square</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/Mulmaru.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="src/ui/art/art.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="boot"><div class="boot-mark">COO<br>SQUARE</div><div class="boot-bar"><i></i></div><svg class="boot-retry" viewBox="0 0 24 24" aria-label="reload"><path d="M12 4a8 8 0 1 1-7.6 10.5 1.5 1.5 0 0 1 2.9-.9A5 5 0 1 0 12 7h-.3l1.2 1.2a1.5 1.5 0 0 1-2.1 2.1L7.1 6.6a1.5 1.5 0 0 1 0-2.1l3.7-3.7a1.5 1.5 0 0 1 2.1 2.1L11.7 4z"/></svg></div>
+
+  <canvas id="cv"></canvas>
+
+  <div id="app">
+    <!-- home -->
+    <section class="screen" id="s-home" hidden>
+      <button class="ib corner" id="b-settings" type="button" aria-label="settings"><i class="ico gear"></i></button>
+      <div class="home-top">
+        <h1 class="wm" id="wm" aria-label="Coo Square"></h1>
+        <div class="pills">
+          <div class="pill"><i class="ico bread"></i><b id="h-crumbs">0</b></div>
+        </div>
+        <canvas class="home-bird" id="h-bird" width="160" height="120"></canvas>
+      </div>
+      <div class="home-actions">
+        <button class="ib big thing" id="b-av" type="button" aria-label="aviary"><i class="ico bird"></i><span class="lbl" data-t="btnBook"></span></button>
+        <button class="ib big thing" id="b-shop" type="button" aria-label="square"><i class="ico fountain"></i><span class="lbl" data-t="btnShop"></span></button>
+        <button class="sign w1" id="b-play" type="button" aria-label="play"><span><i class="ico go"></i></span></button>
+      </div>
+    </section>
+
+    <!-- play HUD -->
+    <section class="screen" id="s-play" hidden>
+      <div class="hud">
+        <div class="pill"><i class="ico bread"></i><b id="p-total">0</b></div>
+        <div class="grow"></div>
+        <button class="ib" id="b-pause" type="button" aria-label="pause"><i class="ico pause"></i></button>
+      </div>
+      <div class="side">
+        <button class="ib big thing" id="b-p-shop" type="button" aria-label="square"><i class="ico fountain"></i><span class="lbl" data-t="btnShop"></span></button>
+        <button class="ib big thing" id="b-p-av" type="button" aria-label="aviary"><i class="ico bird"></i><span class="lbl" data-t="btnBook"></span></button>
+      </div>
+    </section>
+
+    <!-- shop -->
+    <section class="screen shop sheet" id="s-shop" hidden>
+      <div class="shop-head">
+        <div class="pill"><i class="ico bread"></i><b id="sh-crumbs">0</b></div>
+        <div class="grow"></div>
+        <button class="ib" id="b-shop-back" type="button" aria-label="close"><i class="ico cross"></i></button>
+      </div>
+      <div class="shop-body" id="sh-body"></div>
+    </section>
+
+    <!-- pause -->
+    <section class="screen dim" id="s-pause" hidden>
+      <div class="row-actions center">
+        <button class="ib big" id="b-p-home" type="button" aria-label="home"><i class="ico home"></i></button>
+        <button class="ib big" id="b-p-settings" type="button" aria-label="settings"><i class="ico gear"></i></button>
+        <button class="cta" id="b-p-resume" type="button" aria-label="resume"><i class="ico play"></i></button>
+      </div>
+    </section>
+
+    <!-- settings modal -->
+    <div class="modal" id="m-settings" hidden>
+      <div class="panel">
+        <button class="ib close" id="b-set-close" type="button" aria-label="close"><i class="ico cross"></i></button>
+        <label class="tg"><i class="ico sound"></i><input type="checkbox" id="t-sfx"><span></span></label>
+        <label class="tg"><i class="ico vib"></i><input type="checkbox" id="t-vib"><span></span></label>
+        <button class="policy" id="b-ad-privacy" type="button" hidden data-t="adPrivacy"></button>
+        <a class="policy" id="privacy-link" href="https://tinkerer0.github.io/coo-square/privacy.html" target="_blank" rel="noopener" data-t="privacy"></a>
+        <div class="ver" id="ver"></div>
+      </div>
+    </div>
+
+    <!-- confirm modal -->
+    <div class="modal" id="m-confirm" hidden>
+      <div class="panel">
+        <p id="c-text"></p>
+        <div class="row-actions center">
+          <button class="ib big" id="b-c-no" type="button" aria-label="no"><i class="ico cross"></i></button>
+          <button class="cta" id="b-c-yes" type="button" aria-label="yes"><i class="ico check"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- error: the save is untouched, reload -->
+    <div class="modal" id="m-error" hidden>
+      <div class="panel">
+        <p id="e-text"></p>
+        <div class="row-actions center">
+          <button class="cta" id="b-e-reload" type="button" aria-label="restart"><i class="ico play"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade" id="fade"></div>
+    <div class="toast dks" id="toast" hidden></div>
+    <div class="catch" id="catch" hidden></div>
+    <div class="nc-dim"></div>
+    <div class="newcatch" id="newcatch" hidden></div>
+    <!-- the aviary (새장): drawn on the game canvas; this layer holds its header, the touches and the card -->
+    <section class="aviary" id="aviary" hidden>
+      <div class="av-head">
+        <div class="pt avc" id="av-count"></div>
+        <div class="grow"></div>
+        <button class="ib" id="b-av-close" type="button" aria-label="close"><i class="ico cross"></i></button>
+      </div>
+      <div class="binfo av-card pa" id="av-card" hidden></div>
+      <button class="ib big thing av-deco" id="b-av-decor" type="button" aria-label="decorate"><span class="lbl" data-t="decor"></span></button>
+      <div class="av-tray" id="av-tray" hidden>
+        <div class="av-tray-head"><span class="pt" id="av-tray-n"></span><div class="grow"></div><button class="ib" id="b-av-tray-x" type="button" aria-label="close"><i class="ico cross"></i></button></div>
+        <div class="av-tray-body" id="av-tray-body"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+  <script>
+    // if the game never starts (a module failed to load), offer a reload instead of a spinner
+    setTimeout(function () {
+      var b = document.getElementById('boot');
+      if (!b || b.classList.contains('done')) return;
+      b.classList.add('stuck');
+      b.onclick = function () { location.reload(); };
+    }, 8000);
+  </script>
+</body>
+</html>

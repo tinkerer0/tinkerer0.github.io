@@ -1,0 +1,65 @@
+/* made by tools/bake-ui.mjs — do not edit by hand */
+.ib{background-image:url(board-s.png);background-repeat:no-repeat;background-position:0px 7px;width:48px;height:44px;--ax:24px;--ay:11px;--drop:4px}
+.ib.pressed,.ib:active{background-image:url(board-s-p.png);background-position:0px 11px}
+.ib>.ico.gear{background-image:url(sym-gear.png);width:20px;height:21px;left:15px;top:18px}
+.ib>.ico.pause{background-image:url(sym-pause.png);width:18px;height:19px;left:16px;top:19px}
+.ib>.ico.cross{background-image:url(sym-close.png);width:20px;height:21px;left:15px;top:18px}
+.ib>.ico.home{background-image:url(sym-home.png);width:20px;height:21px;left:15px;top:18px}
+.ib>.ico.check{background-image:url(sym-check.png);width:24px;height:19px;left:13px;top:19px}
+.ib>.ico.play{background-image:url(sym-right.png);width:18px;height:17px;left:16px;top:20px}
+.map-row .arrow{background-image:url(board-s.png);background-repeat:no-repeat;background-position:0px 7px;width:48px;height:44px;--ax:24px;--ay:11px;--drop:4px}
+.map-row .arrow.pressed,.map-row .arrow:active{background-image:url(board-s-p.png);background-position:0px 11px}
+.map-row .arrow>.ico.play{background-image:url(sym-right.png);width:18px;height:17px;left:16px;top:20px}
+.map-row .arrow.back>.ico.play{background-image:url(sym-left.png)}
+.ib.big,.cta{background-image:url(board-b.png);background-repeat:no-repeat;background-position:0px 4px;width:64px;height:44px;--ax:32px;--ay:8px;--drop:4px}
+.ib.big.pressed,.cta.pressed,.ib.big:active,.cta:active{background-image:url(board-b-p.png);background-position:0px 8px}
+.ib.big>.ico.gear,.cta>.ico.gear{background-image:url(sym-gear.png);width:20px;height:21px;left:23px;top:17px}
+.ib.big>.ico.pause,.cta>.ico.pause{background-image:url(sym-pause.png);width:18px;height:19px;left:24px;top:18px}
+.ib.big>.ico.cross,.cta>.ico.cross{background-image:url(sym-close.png);width:20px;height:21px;left:23px;top:17px}
+.ib.big>.ico.home,.cta>.ico.home{background-image:url(sym-home.png);width:20px;height:21px;left:23px;top:17px}
+.ib.big>.ico.check,.cta>.ico.check{background-image:url(sym-check.png);width:24px;height:19px;left:21px;top:18px}
+.ib.big>.ico.play,.cta>.ico.play{background-image:url(sym-right.png);width:18px;height:17px;left:24px;top:19px}
+.ib.big.thing{background-image:url(board-t.png);background-repeat:no-repeat;background-position:0px 24px;width:60px;height:54px;--ax:30px;--ay:29px;--drop:4px}
+.ib.big.thing.pressed,.ib.big.thing:active{background-image:url(board-t-p.png);background-position:0px 28px}
+.ib.big.thing>.ico.fountain{background-image:url(th-fountain.png);width:46px;height:38px;left:8px;top:1px}
+.ib.big.thing>.ico.bird{background-image:url(th-bird.png);width:38px;height:32px;left:11px;top:0px}
+.dcell:not(.mapc) .buy{background-image:url(board-price.png);background-repeat:no-repeat;background-position:0 2px;width:97px;height:37px;--drop:5px}
+.dcell:not(.mapc) .buy>span{left:7px;top:9px;width:74px;height:23px}
+.dcell:not(.mapc) .buy.poor{background-image:url(board-price-poor.png)}
+.dcell:not(.mapc) .buy.pressed,.dcell:not(.mapc) .buy:active{background-image:url(board-price-p.png);background-position:0px 6px}
+.dcell:not(.mapc) .dhas{height:37px}.dcell:not(.mapc) .dhas .ico.check{background-image:url(check-big.png);width:25px;height:20px}
+.sign.w1{background-image:url(sign-1.png);width:127px;height:79px;--face:72px}.sign.w1>span{left:1px;top:3px;width:72px;height:34px}
+.sign.w2{background-image:url(sign-2.png);width:151px;height:79px;--face:96px}.sign.w2>span{left:1px;top:3px;width:96px;height:34px}
+.sign.w3{background-image:url(sign-3.png);width:183px;height:79px;--face:128px}.sign.w3>span{left:1px;top:3px;width:128px;height:34px}
+.sign.w4{background-image:url(sign-4.png);width:221px;height:79px;--face:166px}.sign.w4>span{left:1px;top:3px;width:166px;height:34px}
+.plank.w1{background-image:url(plank-1.png);width:117px;height:37px;--face:75px}.plank.w1>span{left:1px;top:3px;width:75px;height:30px}
+.plank.w2{background-image:url(plank-2.png);width:141px;height:37px;--face:99px}.plank.w2>span{left:1px;top:3px;width:99px;height:30px}
+.plank.w3{background-image:url(plank-3.png);width:173px;height:37px;--face:131px}.plank.w3>span{left:1px;top:3px;width:131px;height:30px}
+.plank.w4{background-image:url(plank-4.png);width:211px;height:37px;--face:169px}.plank.w4>span{left:1px;top:3px;width:169px;height:30px}
+.sign.pressed,.sign:active,.plank.pressed,.plank:active{--drop:4px}
+.sign.w1.pressed,.sign.w1:active{background-image:url(sign-1-p.png);background-position:0 4px}
+.sign.w2.pressed,.sign.w2:active{background-image:url(sign-2-p.png);background-position:0 4px}
+.sign.w3.pressed,.sign.w3:active{background-image:url(sign-3-p.png);background-position:0 4px}
+.sign.w4.pressed,.sign.w4:active{background-image:url(sign-4-p.png);background-position:0 4px}
+.plank.w1.pressed,.plank.w1:active{background-image:url(plank-1-p.png);background-position:0 3px}
+.plank.w2.pressed,.plank.w2:active{background-image:url(plank-2-p.png);background-position:0 3px}
+.plank.w3.pressed,.plank.w3:active{background-image:url(plank-3-p.png);background-position:0 3px}
+.plank.w4.pressed,.plank.w4:active{background-image:url(plank-4-p.png);background-position:0 3px}
+:root{--sign-faces:72 96 128 166;--plank-faces:75 99 131 169}
+.shop.sheet.full::before{background-image:url(kerb.png),url(floor.png);background-repeat:repeat-x,repeat;background-position:0 0,0 -15px}
+.av-tray{background-image:url(rim.png),url(meadow.png);background-repeat:no-repeat,repeat;background-position:50% 0,calc(50% - 180px) 4px;background-clip:border-box,content-box;--rim:68px}
+.tg span{background-image:url(tg-off.png);width:65px;height:23px}.tg input:checked+span{background-image:url(tg-on.png)}
+.ib.dot::after,.cta.dot::after{background-image:url(bead.png);width:11px;height:11px}
+.pa::before{border-width:15px 10px 10px 35px;border-image:url(card.png) 15 10 10 35 fill round}
+.pt::before{border-width:12px 7px 7px 10px;border-image:url(card-s.png) 12 7 7 10 fill round}
+.dks::before{border-width:12px 7px 7px 10px;border-image:url(card-s-dark.png) 12 7 7 10 fill round}
+.ico.bread{background-image:url(loaf-l.png);width:25px;height:16px}
+.sign .ico.go{background-image:url(sym-play.png);width:28px;height:29px}
+.buy .ico.bread,.ico.bread.sm,.mval .ico.bread{background-image:url(loaf-m.png);width:16px;height:11px}
+.buy.poor .ico.bread{background-image:url(loaf-mg.png);width:16px;height:11px}
+.ico.sound{background-image:url(g-sound.png);width:16px;height:15px}
+.ico.vib{background-image:url(g-vib.png);width:16px;height:14px}
+.ico.star{background-image:url(g-star.png);width:12px;height:13px}
+.ico.lock{background-image:url(g-lock.png);width:12px;height:14px}
+.dcell.mapc .dhas .ico.check{background-image:url(g-check-g.png);width:14px;height:12px}
+.dmap.lock .ico.lock,.buy.poor .ico.lock{background-image:url(g-lock-m.png);width:12px;height:14px}

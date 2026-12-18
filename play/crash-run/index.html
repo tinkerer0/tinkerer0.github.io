@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#f5e7ce">
+  <meta name="build" content="release">
+  <link rel="icon" href="data:,">
+  <title>크래시 런 · 들이받아 연쇄로</title>
+  <link rel="preload" href="assets/fonts/Jua-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+  <style>
+    /* Shown from the first paint, before the stylesheet, the fonts and the 3D scene are ready. */
+    #boot{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;background:#f8efdc;transition:opacity .35s}
+    #boot.done{opacity:0;pointer-events:none}
+    #boot img{width:168px;height:126px;object-fit:contain;animation:boot-hop .7s ease-in-out infinite alternate}
+    #boot b{font:800 30px/1 system-ui,sans-serif;letter-spacing:.02em;color:#2e493d}
+    #boot i{display:block;width:120px;height:8px;border-radius:5px;background:#e6d6b4;overflow:hidden}
+    #boot i:after{content:'';display:block;width:40%;height:100%;border-radius:5px;background:#f08a45;animation:boot-run 1s ease-in-out infinite alternate}
+    @keyframes boot-hop{to{transform:translateY(-10px) rotate(-3deg)}}
+    @keyframes boot-run{to{transform:translateX(150%)}}
+    @media(prefers-reduced-motion:reduce){#boot img,#boot i:after{animation:none}}
+  </style>
+</head>
+<body>
+  <div id="boot" aria-hidden="true"><img src="assets/ui/car-starter.png" alt=""><b>크래시 런</b><i></i></div>
+  <script>(()=>{const f=new URLSearchParams(location.search).get('lang')?.toLowerCase();const l=f==='ko'||f==='en'?f:((navigator.languages?.[0]||navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en');if(l==='en'){document.documentElement.lang='en';document.title='Crash Run · Traffic Smash';const b=document.querySelector('#boot b');if(b)b.textContent='Crash Run';}})();</script>
+  <main class="layout">
+    <aside class="intro">
+      <div class="wordmark">WRECK<span>RUN</span><small>크래시 런</small></div>
+      <div class="intro-copy"><p class="eyebrow">들이받으면 날아가고, 날아가서 또 부순다.</p><h1>정체<br><em>돌파</em></h1><p class="lead">3차선 정체 · 연쇄 파괴 · 단계마다 강화 선택</p></div>
+      <div class="guide"><p><b>← → / A D</b><span>조향</span></p><p><b>화면 드래그</b><span>조향</span></p><p><b>P / Esc</b><span>일시정지</span></p></div>
+      <p class="study-note"><strong>피하기</strong> 트럭 · 순찰차<br><strong>노리기</strong> 유조차 · 버스 · 스포츠카 · 주유차</p>
+      <div class="footnote">저장 위치: 이 브라우저</div>
+    </aside>
+    <section class="game" id="game" aria-label="크래시 런">
+      <div id="view" aria-label="방향키 또는 드래그로 차를 조향하는 3D 도로"></div>
+      <section class="garage" id="garage" aria-labelledby="garage-title" hidden>
+        <div class="garage-top"><div><p>WRECK RUN</p><h2 id="garage-title">내 차고</h2></div><div class="wallet"><span>보유 부품</span><strong><img class="parts-token" src="assets/ui/token.png" alt="" width="32" height="24"> <b id="parts">0</b></strong></div></div>
+        <div class="garage-tools"><button id="settings-open" type="button" aria-haspopup="dialog">설정</button><button id="help-open" type="button" aria-haspopup="dialog">도움말</button></div>
+        <p class="garage-message" id="garage-message" role="status"></p>
+        <div class="garage-bottom">
+          <button class="vehicle-open" id="vehicle-open" type="button" aria-haspopup="dialog" aria-controls="vehicles"><img class="vehicle-mini" id="vehicle-portrait" src="assets/ui/car-starter.png" alt="" width="80" height="60"><span class="vehicle-summary"><strong id="vehicle-name">통통이</strong><small id="vehicle-tagline">균형형</small></span><span class="vehicle-link">차 바꾸기 <span aria-hidden="true">›</span></span></button>
+          <button class="vehicle-open upgrades-open" id="upgrades-open" type="button" aria-haspopup="dialog" aria-controls="upgrades"><img class="vehicle-mini" src="assets/ui/hull.png" alt="" width="80" height="60"><span class="vehicle-summary"><strong>강화</strong><small id="upgrades-summary"></small></span><span class="vehicle-link">강화하기 <span aria-hidden="true">›</span></span></button>
+          <button class="primary garage-start" id="start" type="button">출발 <span>→</span></button><p class="garage-help" id="garage-help">← → / A D / 드래그</p>
+        </div>
+      </section>
+      <div class="speed-streaks" id="streaks" aria-hidden="true"></div>
+      <div id="perf" class="perf" hidden></div>
+      <div class="hud">
+        <div class="resources">
+          <div class="resource"><span>오일</span><div class="track" role="progressbar" aria-label="오일" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="oil-meter"><i id="oil-fill"></i></div><b id="oil-value">100</b><em class="oil-gain" id="oil-gain" aria-hidden="true"></em></div>
+          <div class="resource hull"><span>내구도</span><div class="track" role="progressbar" aria-label="내구도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hull-meter"><i id="hull-fill"></i></div><b id="hull-value">100</b></div>
+        </div>
+        <div class="score"><small>부순 차</small><strong id="score">0대</strong></div>
+      </div>
+      <div class="heat-meter" id="drive-meter" role="progressbar" aria-label="부스터 에너지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="heat-label">연속 파괴</span><div class="heat-track"><i id="heat-fill"></i></div></div>
+      <div class="fever-status" id="fever-status" hidden></div>
+      <div class="challenge-hint" id="challenge-hint" hidden></div>
+      <div class="drive-banner" id="drive-banner" aria-hidden="true"></div>
+      <div class="notice" id="notice" aria-live="polite"></div>
+      <div class="hit-word" id="hit-word" aria-hidden="true"></div>
+      <div id="floaters" aria-hidden="true"></div>
+      <div class="lower-hud"><div class="speed"><b id="speed">0</b><span>km/h</span></div><div class="combo" id="combo"></div></div>
+      <nav class="toolbar" aria-label="플레이 설정"><button id="pause" type="button" disabled>일시정지</button></nav>
+      <div class="overlay perks" id="perks" hidden><section class="overlay-card" aria-labelledby="perk-title">
+        <p class="eyebrow" id="perk-stage">2단계 진입</p><h2 id="perk-title">강화 선택</h2>
+        <div class="perk-list" id="perk-list"></div>
+      </section></div>
+      <div class="overlay" id="overlay" hidden><section class="overlay-card" aria-labelledby="overlay-title">
+        <p class="eyebrow" id="overlay-label">WRECK RUN</p><h2 id="overlay-title">크래시 런</h2>
+        <p id="overlay-copy"></p>
+        <div class="result-car" id="result-car" hidden><img id="result-portrait" src="assets/ui/car-starter.png" alt="" width="120" height="90"></div><div class="results" id="results" hidden><div><span>단계</span><b id="result-kills">1</b></div><div><span>최대 연쇄</span><b id="result-cascade">0대</b></div><div><span>주유</span><b id="result-refuels">0회</b></div><div><span>충돌</span><b id="result-crashes">0회</b></div></div>
+        <div class="reward-strip" id="reward" hidden><span><img src="assets/ui/token.png" alt="" width="40" height="30">획득 부품</span><strong id="reward-parts">+0</strong></div>
+        <button class="secondary double" id="double" type="button" aria-label="광고 보고 부품 두 배" hidden><svg class="ad-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4" fill="currentColor" opacity=".22"/><rect x="2" y="4" width="20" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>부품 ×2</button>
+        <button class="primary" id="primary" type="button">출발 <span>→</span></button><button class="secondary" id="restart" type="button" hidden>처음부터 다시</button>
+      </section></div>
+      <p class="fatal" id="fatal" role="alert" hidden></p>
+      <p class="save-warning" id="save-warning" role="status" hidden></p>
+    </section>
+  </main>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="settings-heading"><h2 id="settings-title">설정</h2><button id="settings-close" type="button" aria-label="설정 닫기">×</button></div>
+    <label class="toggle"><input type="checkbox" id="set-sound" checked><span>소리</span></label>
+    <label class="toggle"><input type="checkbox" id="set-music" checked><span>음악</span></label>
+    <label class="toggle"><input type="checkbox" id="set-zone-cards" checked><span>새 차 안내</span></label>
+    <label class="toggle"><input type="checkbox" id="set-haptic" checked><span>진동</span></label>
+    <label class="toggle"><input type="checkbox" id="set-all-cars"><span>모든 차 타 보기 (시험용)</span></label>
+    <label class="toggle"><input type="checkbox" id="set-perf"><span>성능 표시 (시험용)</span></label>
+    <label class="toggle"><input type="checkbox" id="set-classic"><span>예전 길로 달리기 (시험용)</span></label>
+    <label class="toggle"><input type="checkbox" id="set-test-ads"><span>광고 자리 보기 (시험용)</span></label>
+    <button class="policy" id="ad-privacy" type="button" hidden>광고 개인정보 설정</button>
+    <a class="policy" id="privacy-link" href="https://tinkerer0.github.io/crash-run/privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>
+    <p class="version" id="version">크래시 런 1.2.3</p>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="settings-heading"><h2 id="help-title">도움말</h2><button id="help-close" type="button" aria-label="도움말 닫기">×</button></div>
+    <div id="guide" class="guide"></div>
+    <button id="tutorial-again" class="tutorial-again" type="button">튜토리얼</button>
+  </dialog>
+  <dialog id="upgrade" aria-labelledby="upgrade-title">
+    <div class="settings-heading"><h2 id="upgrade-title">오일 강화</h2><button id="upgrade-close" type="button" aria-label="강화 창 닫기">×</button></div>
+    <div class="upgrade-summary"><img id="upgrade-art" src="assets/ui/oil.png" alt="" width="100" height="75"><p class="upgrade-description" id="upgrade-description"></p></div>
+    <div class="capacity-comparison"><span id="capacity-label">최대 오일</span><strong><b id="capacity-current">100</b><i aria-hidden="true">→</i><b id="capacity-next">125</b></strong></div>
+    <dl class="purchase-rows"><div><dt>보유 부품</dt><dd id="purchase-balance">0</dd></div><div><dt>강화 비용</dt><dd id="purchase-cost">40</dd></div></dl>
+    <button id="buy" class="primary" type="button">강화하기</button><p class="purchase-hint" id="purchase-hint" role="status">다음 출발부터</p>
+  </dialog>
+  <dialog id="upgrades" aria-labelledby="upgrades-title">
+    <div class="settings-heading"><h2 id="upgrades-title">강화</h2><button id="upgrades-close" type="button" aria-label="강화 닫기">×</button></div>
+    <p class="vehicles-description">모든 차량 공통 · 보유 부품 <b id="upgrades-parts">0</b></p>
+    <div class="upgrade-cards" id="upgrade-cards" aria-label="차량 강화"></div>
+  </dialog>
+  <dialog id="vehicles" aria-labelledby="vehicles-title">
+    <div class="settings-heading"><h2 id="vehicles-title">차량 선택</h2><button id="vehicles-close" type="button" aria-label="차량 선택 닫기">×</button></div>
+    <p class="vehicles-description">강화는 모든 차량 공통</p>
+    <div id="vehicle-list" class="vehicle-list"></div>
+    <p id="vehicle-feedback" class="vehicle-feedback" role="status"></p>
+  </dialog>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
